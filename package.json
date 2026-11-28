@@ -1,6 +1,6 @@
 {
   "name": "smoothbili",
-  "version": "0.1.0",
+  "version": "0.0.1+1",
   "private": true,
   "description": "SmoothBili / Biliboli - 一个无广告、开源、非盈利的第三方哔哩哔哩 Web 客户端",
   "scripts": {
