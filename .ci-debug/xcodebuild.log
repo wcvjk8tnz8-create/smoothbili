@@ -1,0 +1,111 @@
+来源: /Users/runner/work/smoothbili/smoothbili/build/xcodebuild.log
+总行数: 184  命中关键行: 10
+
+=== 关键行（含上下文） ===
+  ...
+   27: CreateBuildDescription
+   28: 
+>> 29: ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/smoothbili/smoothbili/ios/SmoothBili/Resources/Assets.xcassets
+   30: 
+   31: ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_16.4.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.5.sdk -x c -c /dev/null
+   32: 
+>> 33: ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+   34: 
+   35: ExecuteExternalTool /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+  ...
+   137: GenerateAssetSymbols /Users/runner/work/smoothbili/smoothbili/ios/SmoothBili/Resources/Assets.xcassets (in target 'SmoothBili' from project 'SmoothBili')
+   138:     cd /Users/runner/work/smoothbili/smoothbili/ios
+>> 139:     /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/smoothbili/smoothbili/ios/SmoothBili/Resources/Assets.xcassets --compile /Users/runner/work/smoothbili/smoothbili/build/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/SmoothBili/InstallationBuildProductsLocation/Applications/SmoothBili.app --output-format human-readable-text --notices --warnings --e
+>> 140: /* com.apple.actool.compilation-results */
+   141: /Users/runner/work/smoothbili/smoothbili/build/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/SmoothBili/IntermediateBuildFilesPath/SmoothBili.build/Release-iphoneos/SmoothBili.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+   142: /Users/runner/work/smoothbili/smoothbili/build/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/SmoothBili/IntermediateBuildFilesPath/SmoothBili.build/Release-iphoneos/SmoothBili.build/DerivedSources/GeneratedAssetSymbols.h
+  ...
+   146: CompileAssetCatalogVariant thinned /Users/runner/work/smoothbili/smoothbili/build/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/SmoothBili/InstallationBuildProductsLocation/Applications/SmoothBili.app /Users/runner/work/smoothbili/smoothbili/ios/SmoothBili/Resources/Assets.xcassets (in target 'SmoothBili' from project 'SmoothBili')
+   147:     cd /Users/runner/work/smoothbili/smoothbili/ios
+>> 148:     /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/smoothbili/smoothbili/ios/SmoothBili/Resources/Assets.xcassets --compile /Users/runner/work/smoothbili/smoothbili/build/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/SmoothBili/IntermediateBuildFilesPath/SmoothBili.build/Release-iphoneos/SmoothBili.build/assetcatalog_output/thinned --output-format 
+   149: 
+   150: SwiftDriver SmoothBili normal arm64 com.apple.xcode.tools.swift.compiler (in target 'SmoothBili' from project 'SmoothBili')
+  ...
+   159:     cd /Users/runner/work/smoothbili/smoothbili/ios
+   160:     
+>> 161: /Users/runner/work/smoothbili/smoothbili/ios/SmoothBili/Core/BiliClient.swift:220:37: error: missing argument label 'path:' in call
+   162:         let data = try await request(path, o)
+   163:                                     ^
+   164:                                      path: 
+>> 165: /Users/runner/work/smoothbili/smoothbili/ios/SmoothBili/Core/BiliClient.swift:220:44: error: cannot convert value of type 'BiliClient.Options' to expected argument type 'String'
+   166:         let data = try await request(path, o)
+   167:                                            ^
+>> 168: /Users/runner/work/smoothbili/smoothbili/ios/SmoothBili/Core/BiliClient.swift:220:38: error: cannot convert value of type 'String' to expected argument type 'BiliClient.Options'
+   169:         let data = try await request(path, o)
+   170:                                      ^
+  ...
+   175: 
+   176: note: Disabling previews because SWIFT_VERSION is set and SWIFT_OPTIMIZATION_LEVEL=-O, expected -Onone (in target 'SmoothBili' from project 'SmoothBili')
+>> 177: ** ARCHIVE FAILED **
+   178: 
+   179: 
+>> 180: The following build commands failed:
+   181: 	SwiftCompile normal arm64 Compiling\ BiliClient.swift,\ BiliPlayerView.swift,\ BiliService.swift,\ CredentialStore.swift,\ DanmakuLayer.swift,\ DeviceIdentity.swift,\ Endpoints.swift,\ HomeView.swift,\ LoginView.swift,\ MD5.swift,\ Models.swift,\ ProfileView.swift,\ RankingView.swift,\ RemoteImage.swift,\ RootView.swift,\ SearchView.swift,\ SettingsView.swift,\ SmoothBiliApp.swift,\ SpaceView.swi
+   182: 	CompileSwift normal arm64 (in target 'SmoothBili' from project 'SmoothBili')
+
+=== 末尾 60 行 ===
+  MkDir /Users/runner/work/smoothbili/smoothbili/build/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/SmoothBili/InstallationBuildProductsLocation/Applications/SmoothBili.app (in target 'SmoothBili' from project 'SmoothBili')
+      cd /Users/runner/work/smoothbili/smoothbili/ios
+      /bin/mkdir -p /Users/runner/work/smoothbili/smoothbili/build/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/SmoothBili/InstallationBuildProductsLocation/Applications/SmoothBili.app
+  
+  MkDir /Users/runner/work/smoothbili/smoothbili/build/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/SmoothBili/IntermediateBuildFilesPath/SmoothBili.build/Release-iphoneos/SmoothBili.build/assetcatalog_output/unthinned (in target 'SmoothBili' from project 'SmoothBili')
+      cd /Users/runner/work/smoothbili/smoothbili/ios
+      /bin/mkdir -p /Users/runner/work/smoothbili/smoothbili/build/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/SmoothBili/IntermediateBuildFilesPath/SmoothBili.build/Release-iphoneos/SmoothBili.build/assetcatalog_output/unthinned
+  
+  MkDir /Users/runner/work/smoothbili/smoothbili/build/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/SmoothBili/IntermediateBuildFilesPath/SmoothBili.build/Release-iphoneos/SmoothBili.build/assetcatalog_output/thinned (in target 'SmoothBili' from project 'SmoothBili')
+      cd /Users/runner/work/smoothbili/smoothbili/ios
+      /bin/mkdir -p /Users/runner/work/smoothbili/smoothbili/build/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/SmoothBili/IntermediateBuildFilesPath/SmoothBili.build/Release-iphoneos/SmoothBili.build/assetcatalog_output/thinned
+  
+  GenerateAssetSymbols /Users/runner/work/smoothbili/smoothbili/ios/SmoothBili/Resources/Assets.xcassets (in target 'SmoothBili' from project 'SmoothBili')
+      cd /Users/runner/work/smoothbili/smoothbili/ios
+      /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/smoothbili/smoothbili/ios/SmoothBili/Resources/Assets.xcassets --compile /Users/runner/work/smoothbili/smoothbili/build/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/SmoothBili/InstallationBuildProductsLocation/Applications/SmoothBili.app --output-format human-readable-text --notices --warnings --e
+  /* com.apple.actool.compilation-results */
+  /Users/runner/work/smoothbili/smoothbili/build/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/SmoothBili/IntermediateBuildFilesPath/SmoothBili.build/Release-iphoneos/SmoothBili.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+  /Users/runner/work/smoothbili/smoothbili/build/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/SmoothBili/IntermediateBuildFilesPath/SmoothBili.build/Release-iphoneos/SmoothBili.build/DerivedSources/GeneratedAssetSymbols.h
+  /Users/runner/work/smoothbili/smoothbili/build/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/SmoothBili/IntermediateBuildFilesPath/SmoothBili.build/Release-iphoneos/SmoothBili.build/DerivedSources/GeneratedAssetSymbols.swift
+  
+  
+  CompileAssetCatalogVariant thinned /Users/runner/work/smoothbili/smoothbili/build/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/SmoothBili/InstallationBuildProductsLocation/Applications/SmoothBili.app /Users/runner/work/smoothbili/smoothbili/ios/SmoothBili/Resources/Assets.xcassets (in target 'SmoothBili' from project 'SmoothBili')
+      cd /Users/runner/work/smoothbili/smoothbili/ios
+      /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/actool /Users/runner/work/smoothbili/smoothbili/ios/SmoothBili/Resources/Assets.xcassets --compile /Users/runner/work/smoothbili/smoothbili/build/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/SmoothBili/IntermediateBuildFilesPath/SmoothBili.build/Release-iphoneos/SmoothBili.build/assetcatalog_output/thinned --output-format 
+  
+  SwiftDriver SmoothBili normal arm64 com.apple.xcode.tools.swift.compiler (in target 'SmoothBili' from project 'SmoothBili')
+      cd /Users/runner/work/smoothbili/smoothbili/ios
+      builtin-SwiftDriver -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name SmoothBili -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/smoothbili/smoothbili/build/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/SmoothBili/IntermediateBuildFilesPath/SmoothBili.build/Release-iphoneos/SmoothBil
+  
+  SwiftCompile normal arm64 Compiling\ BiliClient.swift,\ BiliPlayerView.swift,\ BiliService.swift,\ CredentialStore.swift,\ DanmakuLayer.swift,\ DeviceIdentity.swift,\ Endpoints.swift,\ HomeView.swift,\ LoginView.swift,\ MD5.swift,\ Models.swift,\ ProfileView.swift,\ RankingView.swift,\ RemoteImage.swift,\ RootView.swift,\ SearchView.swift,\ SettingsView.swift,\ SmoothBiliApp.swift,\ SpaceView.swif
+  Failed frontend command:
+  /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swift-frontend -frontend -c /Users/runner/work/smoothbili/smoothbili/ios/SmoothBili/Core/BiliClient.swift /Users/runner/work/smoothbili/smoothbili/ios/SmoothBili/Features/Player/BiliPlayerView.swift /Users/runner/work/smoothbili/smoothbili/ios/SmoothBili/Core/BiliService.swift /Users/runner/work/smoothbili/
+  
+  CompileSwift normal arm64 (in target 'SmoothBili' from project 'SmoothBili')
+      cd /Users/runner/work/smoothbili/smoothbili/ios
+      
+  /Users/runner/work/smoothbili/smoothbili/ios/SmoothBili/Core/BiliClient.swift:220:37: error: missing argument label 'path:' in call
+          let data = try await request(path, o)
+                                      ^
+                                       path: 
+  /Users/runner/work/smoothbili/smoothbili/ios/SmoothBili/Core/BiliClient.swift:220:44: error: cannot convert value of type 'BiliClient.Options' to expected argument type 'String'
+          let data = try await request(path, o)
+                                             ^
+  /Users/runner/work/smoothbili/smoothbili/ios/SmoothBili/Core/BiliClient.swift:220:38: error: cannot convert value of type 'String' to expected argument type 'BiliClient.Options'
+          let data = try await request(path, o)
+                                       ^
+  
+  SwiftDriver\ Compilation SmoothBili normal arm64 com.apple.xcode.tools.swift.compiler (in target 'SmoothBili' from project 'SmoothBili')
+      cd /Users/runner/work/smoothbili/smoothbili/ios
+      builtin-Swift-Compilation -- /Applications/Xcode_16.4.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name SmoothBili -O -whole-module-optimization -enforce-exclusivity\=checked @/Users/runner/work/smoothbili/smoothbili/build/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/SmoothBili/IntermediateBuildFilesPath/SmoothBili.build/Release-iphoneos/Smo
+  
+  note: Disabling previews because SWIFT_VERSION is set and SWIFT_OPTIMIZATION_LEVEL=-O, expected -Onone (in target 'SmoothBili' from project 'SmoothBili')
+  ** ARCHIVE FAILED **
+  
+  
+  The following build commands failed:
+  	SwiftCompile normal arm64 Compiling\ BiliClient.swift,\ BiliPlayerView.swift,\ BiliService.swift,\ CredentialStore.swift,\ DanmakuLayer.swift,\ DeviceIdentity.swift,\ Endpoints.swift,\ HomeView.swift,\ LoginView.swift,\ MD5.swift,\ Models.swift,\ ProfileView.swift,\ RankingView.swift,\ RemoteImage.swift,\ RootView.swift,\ SearchView.swift,\ SettingsView.swift,\ SmoothBiliApp.swift,\ SpaceView.swi
+  	CompileSwift normal arm64 (in target 'SmoothBili' from project 'SmoothBili')
+  	Archiving project SmoothBili with scheme SmoothBili
+  (3 failures)
