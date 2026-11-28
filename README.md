@@ -836,3 +836,17 @@ SmoothBili **永久免费、无广告、非盈利**。所有功能对所有人�
 Made with ♥ by contributors
 
 </div>
+
+---
+
+## 版本
+
+当前版本 **0.0.1**（完整记录见 [`VERSIONING.md`](VERSIONING.md)）。
+
+```bash
+python3 scripts/bump.py small    # 小改动 → 0.0.1.1
+python3 scripts/bump.py major    # 大改动 → 0.0.2
+python3 scripts/bump.py huge     # 超大改动 → 0.1.0
+```
+
+两个仓库共用同一版本号，`VERSION` 是唯一真源。
