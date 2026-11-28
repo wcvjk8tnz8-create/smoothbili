@@ -1,11 +1,11 @@
 {
-  "version": "0.0.1",
+  "version": "0.1.0",
   "major": 0,
-  "minor": 0,
-  "patch": 1,
+  "minor": 1,
+  "patch": 0,
   "small": 0,
-  "platform": "0.0.1+1",
-  "iosTag": "ios-v0.0.1",
-  "androidTag": "android-v0.0.1",
+  "platform": "0.1.0+1",
+  "iosTag": "ios-v0.1.0",
+  "androidTag": "android-v0.1.0",
   "updated": "2026-11-28"
 }
