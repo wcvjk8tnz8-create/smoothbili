@@ -9,7 +9,7 @@ name: iOS · 构建 IPA
 #
 # 触发方式：
 #   1. 手动：Actions → iOS · 构建 IPA → Run workflow（可填版本号、是否发 Release）
-#   2. 打 tag：git tag ios-v1.0.0 && git push origin ios-v1.0.0（自动发 Release）
+#   2. 打 tag：git tag ios-v0.0.1 && git push origin ios-v0.0.1（自动发 Release）
 #   3. 推 main 且改了 ios/** ：只构建、不发布（产出 artifact 供下载）
 
 on:
