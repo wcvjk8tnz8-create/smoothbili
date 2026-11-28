@@ -850,3 +850,16 @@ python3 scripts/bump.py huge     # 超大改动 → 0.1.0
 ```
 
 两个仓库共用同一版本号，`VERSION` 是唯一真源。
+
+---
+
+## 主题色
+
+站点主题色统一为粉色 `#FB7299`（`--brand`），渐变副色改为
+`#ff8fb1`（`--brand-2`），浏览器主题色同步。客户端 `PiliPlay`
+的 Flutter / SwiftUI / Android 三端也使用同一个粉色值。
+
+> iOS 客户端已改为原生 SwiftUI 前端，见
+> [PiliPlay/ios-swiftui](https://github.com/wcvjk8tnz8-create/PiliPlay/tree/main/ios-swiftui)；
+> 本仓库的 `ios/` 是早期 Swift 客户端留存，Web 版（`src/`）与它互不依赖。
+
