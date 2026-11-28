@@ -51,7 +51,7 @@ targets:
         CFBundleExecutable: "$(EXECUTABLE_NAME)"
         CFBundleInfoDictionaryVersion: "6.0"
         CFBundlePackageType: "APPL"
-        CFBundleShortVersionString: "1.0.0"
+        CFBundleShortVersionString: "0.0.1"
         CFBundleVersion: "1"
         LSRequiresIPhoneOS: true
         UILaunchScreen: {}
