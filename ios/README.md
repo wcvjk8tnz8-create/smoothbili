@@ -97,8 +97,8 @@ GitHub 仓库 → Actions → 「iOS · 构建 IPA」→ Run workflow
 **方式二：打 tag 自动发 Release**
 
 ```bash
-git tag ios-v1.0.0
-git push origin ios-v1.0.0
+git tag ios-v0.0.1
+git push origin ios-v0.0.1
 ```
 
 `ios-v*` 的 tag 会自动构建、创建 Release、上传 IPA 与 `smoothbili-source.json`。
@@ -123,7 +123,7 @@ IPA 是**未签名**的 —— GitHub Actions 上没有、也不需要你的 App
 
 以 Sideloadly 为例：
 
-1. 下载 `SmoothBili-1.0.0-unsigned.ipa`
+1. 下载 `SmoothBili-0.0.1-unsigned.ipa`
 2. 电脑装 [Sideloadly](https://sideloadly.io)，USB 连接设备并解锁
 3. 把 IPA 拖进窗口，填 Apple ID（建议用**备用 Apple ID**），点 Start
 4. 设备上：**设置 → 通用 → VPN 与设备管理 → 信任你的 Apple ID**
