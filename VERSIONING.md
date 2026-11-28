@@ -1,6 +1,9 @@
 # 版本规则
 
-两个仓库（`PiliPlay` 客户端 / `smoothbili` Web）**共用同一个版本号**，
+> `smoothbili` Web 仓库已废弃归档，本规则只适用于 `PiliPlay`。
+
+**版本机制当前只作用于 `PiliPlay` 客户端仓库**。
+`smoothbili` Web 仓库已于 2026-11-28 废弃归档，不再参与版本迭代。
 `VERSION` 文件是唯一真源，其余文件由 `scripts/bump.py` 派生。
 
 ## 规则

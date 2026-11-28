@@ -1,3 +1,13 @@
+> # ⛔ 本仓库已废弃 / DEPRECATED
+>
+> **SmoothBili（Web 版）已于 2026-11-28 停止维护并归档。**
+> 后续所有开发集中在 **[PiliPlay](https://github.com/wcvjk8tnz8-create/PiliPlay)**：
+> iOS 为原生 SwiftUI 前端，Android 为 Flutter 客户端，主题色统一粉色 `#FB7299`。
+>
+> 本仓库内容保留作历史参考，**不再接受更新、不再修复问题**。
+> 线上部署（Vercel / Cloudflare Workers）与归档状态无关，如需下线请自行删除对应项目。
+> 详见 [`DEPRECATED.md`](DEPRECATED.md)。
+
 # SmoothBili · 哔哩滑滑 Biliboli
 
 > **无广告 · 不追踪 · 非盈利** 的第三方哔哩哔哩 Web 客户端
