@@ -100,6 +100,7 @@ def main() -> None:
         check_braces(text, f)
 
     # 双层 Optional 反模式（忽略注释里作为反面示例出现的文字）
+    # + request(...) 必须带 path: 标签（BiliClient.request 第一个参数有外部标签）
     for f in swift_files:
         for idx, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
             code = line.split("//", 1)[0]
@@ -109,6 +110,14 @@ def main() -> None:
                     "LooseInt? / LooseString? 是双层 Optional，"
                     "请用 .int / .string / .intValue / .stringValue"
                 )
+            m = re.search(r"(?<!func )\brequest\((.{0,24})", code)
+            if m:
+                tail = m.group(1).strip()
+                # 跨行调用（request( 后直接换行）由下一行带 path:，跳过
+                if tail and not tail.startswith(")") and "path:" not in tail:
+                    errors.append(
+                        f"{f.relative_to(ROOT)}:{idx} 调用 request(...) 缺少 'path:' 标签"
+                    )
 
     # 关键符号存在性
     required = [

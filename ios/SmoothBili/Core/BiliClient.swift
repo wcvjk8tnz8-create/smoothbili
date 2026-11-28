@@ -217,7 +217,7 @@ extension BiliClient {
     ) async throws -> T? {
         var o = Options(params: params, wbi: wbi, cred: cred, cacheSeconds: cache)
         o.base = API.base
-        let data = try await request(path, o)
+        let data = try await request(path: path, o)
         return try Self.unwrap(type, from: data)
     }
 }
