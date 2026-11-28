@@ -104,6 +104,16 @@ def main():
     replace("ios/project.yml",
             r'(CFBundleShortVersionString:\s*")[^"]*(")',
             lambda m: m.group(1) + three + m.group(2))
+    # PiliPlay 仓库的原生 SwiftUI iOS 前端
+    replace("ios-swiftui/PiliPlay/Info.plist",
+            r"(<key>CFBundleShortVersionString</key>\s*<string>)[^<]*(</string>)",
+            lambda m: m.group(1) + three + m.group(2))
+    replace("ios-swiftui/PiliPlay/Info.plist",
+            r"(<key>CFBundleVersion</key>\s*<string>)[^<]*(</string>)",
+            lambda m: m.group(1) + str(small + 1) + m.group(2))
+    replace("ios-swiftui/project.yml",
+            r'(CFBundleShortVersionString:\s*")[^"]*(")',
+            lambda m: m.group(1) + three + m.group(2))
 
     print("\n下次 CI tag: ios-v%s / android-v%s" % (new, new))
     print("提交建议: git add -A && git commit -m 'chore(version): %s'" % new)
