@@ -1,4 +1,5 @@
 import SwiftUI
+import Foundation
 
 struct ProfileView: View {
     @EnvironmentObject private var credentials: CredentialStore

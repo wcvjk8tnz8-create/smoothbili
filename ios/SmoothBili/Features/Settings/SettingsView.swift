@@ -1,4 +1,5 @@
 import SwiftUI
+import Foundation
 
 struct SettingsView: View {
     @AppStorage("smoothbili.appearance") private var appearance = 0

@@ -1,4 +1,5 @@
 import SwiftUI
+import Foundation
 
 enum Theme {
     static let accent = Color("AccentColor")

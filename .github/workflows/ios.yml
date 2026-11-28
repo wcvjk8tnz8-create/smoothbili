@@ -161,6 +161,9 @@ jobs:
         run: |
           set -euo pipefail
           rm -rf "$GITHUB_WORKSPACE/build"
+          mkdir -p "$GITHUB_WORKSPACE/build"
+          # 完整输出 tee 到文件：失败时下面的诊断步骤会把它写回仓库，
+          # 便于在无法直接访问 Azure blob 日志的环境里定位 Swift 编译错误。
           xcodebuild archive \
             -project "$PROJECT" \
             -scheme "$SCHEME" \
@@ -171,8 +174,16 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            -quiet
+            2>&1 | tee "$GITHUB_WORKSPACE/build/xcodebuild.log"
           test -d "$GITHUB_WORKSPACE/$ARCHIVE/Products/Applications/SmoothBili.app"
+
+      - name: 上传失败诊断（仅失败时）
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 ios/scripts/report_build_failure.py \
+            "$GITHUB_WORKSPACE/build/xcodebuild.log" || true
 
       - name: 打包未签名 IPA
         id: ipa
