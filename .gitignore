@@ -13,3 +13,13 @@ yarn-error.log*
 .vercel
 *.tsbuildinfo
 next-env.d.ts
+
+# iOS —— Xcode 工程由 XcodeGen 从 ios/project.yml 生成，不入库
+ios/SmoothBili.xcodeproj/
+ios/*.xcworkspace/
+ios/DerivedData/
+ios/build/
+xcuserdata/
+*.xcarchive/
+*.ipa
+*.dSYM.zip

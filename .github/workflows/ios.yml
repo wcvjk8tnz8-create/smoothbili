@@ -1,0 +1,322 @@
+name: iOS · 构建 IPA
+
+# 完全免费：公开仓库用 macOS runner 不计费；不需要 Apple Developer 账号。
+#
+# 产物分两类：
+#   • SmoothBili-<版本>-unsigned.ipa —— 未签名，用 AltStore / SideStore / Sideloadly
+#     配合你自己的免费 Apple ID 签名安装（7 天续签一次）
+#   • （可选）SmoothBili-<版本>-signed.ipa —— 仅当配置了签名 secrets 时生成
+#
+# 触发方式：
+#   1. 手动：Actions → iOS · 构建 IPA → Run workflow（可填版本号、是否发 Release）
+#   2. 打 tag：git tag ios-v1.0.0 && git push origin ios-v1.0.0（自动发 Release）
+#   3. 推 main 且改了 ios/** ：只构建、不发布（产出 artifact 供下载）
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "版本号（留空则读取 Info.plist）"
+        required: false
+        default: ""
+      create_release:
+        description: "同时创建 GitHub Release"
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+    tags:
+      - "ios-v*"
+  pull_request:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SCHEME: SmoothBili
+  PROJECT: ios/SmoothBili.xcodeproj
+  ARCHIVE: build/SmoothBili.xcarchive
+
+jobs:
+  # ─────────────────────────────────────────────────────────────
+  # 1) 不需要 Xcode 工程的快速校验：算法对拍 + 源码静态检查
+  # ─────────────────────────────────────────────────────────────
+  verify:
+    name: 算法自检与静态检查
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 环境信息
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+
+      - name: WBI / MD5 算法自检（swiftc 独立编译运行）
+        run: |
+          cd ios
+          swiftc -O -o /tmp/smoothbili-algtests \
+            SmoothBili/Core/MD5.swift \
+            SmoothBili/Core/WBI.swift \
+            tests/AlgorithmTests.swift
+          /tmp/smoothbili-algtests
+
+      - name: Swift 源码静态检查
+        run: python3 ios/scripts/static_check.py
+
+      - name: 配置文件语法校验
+        run: |
+          plutil -lint ios/SmoothBili/Info.plist
+          python3 - <<'PY'
+          import json, glob, plistlib, sys
+          for f in glob.glob("ios/SmoothBili/Resources/**/Contents.json", recursive=True):
+              json.load(open(f))
+              print("  OK json", f)
+          with open("ios/SmoothBili/Info.plist", "rb") as fh:
+              d = plistlib.load(fh)
+          print("  OK plist", d["CFBundleIdentifier"], d["CFBundleShortVersionString"])
+          try:
+              import yaml
+              y = yaml.safe_load(open("ios/project.yml"))
+              assert y["name"] == "SmoothBili"
+              print("  OK yaml  project.yml")
+          except ImportError:
+              print("  -- pyyaml 未安装，project.yml 由 build job 的 xcodegen 校验")
+          PY
+
+  # ─────────────────────────────────────────────────────────────
+  # 2) 生成 Xcode 工程 → 编译归档 → 打 IPA
+  # ─────────────────────────────────────────────────────────────
+  build:
+    name: 构建 IPA
+    needs: verify
+    runs-on: macos-15
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      build: ${{ steps.meta.outputs.build }}
+      tag: ${{ steps.meta.outputs.tag }}
+      release: ${{ steps.rel.outputs.do }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 环境信息
+        run: |
+          sw_vers
+          xcodebuild -version
+          xcodebuild -showsdks | head -20
+
+      - name: 安装 XcodeGen
+        run: |
+          brew install xcodegen
+          xcodegen --version
+
+      - name: 生成 Xcode 工程
+        run: |
+          cd ios
+          xcodegen generate
+          test -d SmoothBili.xcodeproj
+          echo "✓ 已生成 SmoothBili.xcodeproj"
+          xcodebuild -list -project SmoothBili.xcodeproj
+
+      - name: 确定版本号与构建号
+        id: meta
+        run: |
+          set -euo pipefail
+          REF="${GITHUB_REF}"
+          INPUT_VERSION="${{ inputs.version }}"
+          if [ -n "$INPUT_VERSION" ]; then
+            V="$INPUT_VERSION"
+          elif [[ "$REF" == refs/tags/ios-v* ]]; then
+            V="${REF#refs/tags/ios-v}"
+          else
+            V="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' ios/SmoothBili/Info.plist)"
+          fi
+          BUILD="$(git rev-list --count HEAD)"
+          echo "version=$V"  >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+          echo "tag=ios-v$V"  >> "$GITHUB_OUTPUT"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $V" ios/SmoothBili/Info.plist
+          # CFBundleVersion 可能不存在，先尝试 Add 再 Set
+          /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string $BUILD" ios/SmoothBili/Info.plist 2>/dev/null \
+            || /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD" ios/SmoothBili/Info.plist
+          echo "版本 $V (build $BUILD)"
+          plutil -lint ios/SmoothBili/Info.plist
+
+      - name: Archive（不签名）
+        run: |
+          set -euo pipefail
+          rm -rf "$GITHUB_WORKSPACE/build"
+          xcodebuild archive \
+            -project "$PROJECT" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$GITHUB_WORKSPACE/$ARCHIVE" \
+            -derivedDataPath "$GITHUB_WORKSPACE/build/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            -quiet
+          test -d "$GITHUB_WORKSPACE/$ARCHIVE/Products/Applications/SmoothBili.app"
+
+      - name: 打包未签名 IPA
+        id: ipa
+        run: |
+          set -euo pipefail
+          APP="$GITHUB_WORKSPACE/$ARCHIVE/Products/Applications/SmoothBili.app"
+          OUT="$GITHUB_WORKSPACE/build/SmoothBili-${{ steps.meta.outputs.version }}-unsigned.ipa"
+          bash ios/scripts/build_unsigned_ipa.sh "$APP" "$OUT"
+          echo "path=$OUT" >> "$GITHUB_OUTPUT"
+          echo "size=$(stat -f%z "$OUT")" >> "$GITHUB_OUTPUT"
+
+      - name: 校验产物未含签名
+        run: |
+          APP="$GITHUB_WORKSPACE/$ARCHIVE/Products/Applications/SmoothBili.app"
+          if [ -d "$APP/_CodeSignature" ]; then
+            echo "✗ 意外发现签名目录"; exit 1
+          fi
+          echo "✓ 确认为未签名构建，可供 AltStore / SideStore 重签名"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SmoothBili-${{ steps.meta.outputs.version }}-unsigned-ipa
+          path: build/*.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      # ── 可选：配置了证书 secrets 时，额外导出一份已签名 IPA ──
+      - name: 检测签名材料
+        id: signing
+        env:
+          P12: ${{ secrets.IOS_P12_BASE64 }}
+          MP: ${{ secrets.IOS_MOBILEPROVISION_BASE64 }}
+          PWD: ${{ secrets.IOS_P12_PASSWORD }}
+        run: |
+          if [ -n "$P12" ] && [ -n "$MP" ] && [ -n "$PWD" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "未配置签名 secrets，跳过（未签名 IPA 已足够用于侧载）"
+          fi
+
+      - name: 导出已签名 IPA（可选）
+        if: steps.signing.outputs.available == 'true'
+        continue-on-error: true
+        env:
+          IOS_P12_BASE64: ${{ secrets.IOS_P12_BASE64 }}
+          IOS_MOBILEPROVISION_BASE64: ${{ secrets.IOS_MOBILEPROVISION_BASE64 }}
+          IOS_P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+        run: |
+          bash ios/scripts/export_signed_ipa.sh \
+            "$GITHUB_WORKSPACE/$ARCHIVE" \
+            "$GITHUB_WORKSPACE/build/SmoothBili-${{ steps.meta.outputs.version }}-signed.ipa"
+
+      - uses: actions/upload-artifact@v4
+        if: steps.signing.outputs.available == 'true'
+        continue-on-error: true
+        with:
+          name: SmoothBili-${{ steps.meta.outputs.version }}-signed-ipa
+          path: build/*-signed.ipa
+          if-no-files-found: ignore
+          retention-days: 30
+
+      # ── 是否发布 Release ──
+      - name: 判断是否发布
+        id: rel
+        run: |
+          CREATE="${{ inputs.create_release }}"
+          if [[ "$GITHUB_REF" == refs/tags/ios-v* ]] || [ "$CREATE" = "true" ]; then
+            echo "do=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "do=false" >> "$GITHUB_OUTPUT"
+            echo "本次不发布 Release（推 main 或 PR 的默认行为）"
+          fi
+
+      - name: 创建 Release 并上传产物
+        if: steps.rel.outputs.do == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.meta.outputs.tag }}"
+          V="${{ steps.meta.outputs.version }}"
+          B="${{ steps.meta.outputs.build }}"
+          UNSIGNED=$(ls "$GITHUB_WORKSPACE"/build/*-unsigned.ipa | head -1)
+          NOTES=$(cat <<EOF
+          ## SmoothBili（哔哩滑滑）iOS v$V
+
+          构建号 \`$B\` · 最低系统 iOS 17.0 · SwiftUI 原生客户端
+
+          ### 安装（无需付费开发者账号）
+          1. 下载 \`SmoothBili-$V-unsigned.ipa\`
+          2. 用 **AltStore / SideStore / Sideloadly** 打开，填入自己的 Apple ID 签名安装
+          3. iOS 16+ 需开启「开发者模式」，并在「设置 → 通用 → VPN 与设备管理」信任证书
+          4. 免费签名 7 天有效，AltStore 可在同 Wi-Fi 下自动续签
+
+          也可以直接添加 \`smoothbili-source.json\` 作为 AltStore / SideStore 源，后续可收到更新。
+
+          ### 说明
+          - 未签名 IPA，不含任何证书；安装时的签名由你自己的 Apple ID 完成
+          - 所有请求直连 B 站公开接口，不经过任何第三方服务器
+          - 无广告、不追踪、非盈利，与哔哩哔哩官方无关联
+          EOF
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG 已存在，仅上传资产"
+            gh release upload "$TAG" "$UNSIGNED" --clobber
+          else
+            gh release create "$TAG" "$UNSIGNED" \
+              --title "SmoothBili iOS v$V" --notes "$NOTES"
+          fi
+          # 可选签名 IPA 一并上传（若生成成功）
+          SIGNED=$(ls "$GITHUB_WORKSPACE"/build/*-signed.ipa 2>/dev/null | head -1 || true)
+          if [ -n "$SIGNED" ]; then
+            gh release upload "$TAG" "$SIGNED" --clobber
+          fi
+
+      - name: 生成并上传 AltStore / SideStore 源
+        if: steps.rel.outputs.do == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${{ steps.meta.outputs.tag }}"
+          V="${{ steps.meta.outputs.version }}"
+          IPA=$(ls "$GITHUB_WORKSPACE"/build/*-unsigned.ipa | head -1)
+          SIZE=$(stat -f%z "$IPA")
+          URL="https://github.com/${{ github.repository }}/releases/download/$TAG/$(basename "$IPA")"
+          python3 ios/scripts/make_altstore_source.py \
+            --version "$V" \
+            --build "${{ steps.meta.outputs.build }}" \
+            --download-url "$URL" \
+            --size "$SIZE" \
+            --output "$GITHUB_WORKSPACE/build/smoothbili-source.json" \
+            --date "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            --repo-url "https://github.com/${{ github.repository }}"
+          gh release upload "$TAG" "$GITHUB_WORKSPACE/build/smoothbili-source.json" --clobber
+          echo "✓ 源地址：https://github.com/${{ github.repository }}/releases/download/$TAG/smoothbili-source.json"
+
+      - name: 构建摘要
+        if: always()
+        run: |
+          echo "### 构建结果" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 版本：${{ steps.meta.outputs.version }} (build ${{ steps.meta.outputs.build }})" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 未签名 IPA：\`SmoothBili-${{ steps.meta.outputs.version }}-unsigned.ipa\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 签名状态：${{ steps.signing.outputs.available }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- 发布 Release：${{ steps.rel.outputs.do }}" >> "$GITHUB_STEP_SUMMARY"

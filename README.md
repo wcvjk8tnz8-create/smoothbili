@@ -9,6 +9,7 @@
 ## 目录
 
 - [它是什么](#它是什么)
+- [iOS 原生客户端（更推荐）](#ios-原生客户端更推荐)
 - [功能一览](#功能一览)
 - [技术栈](#技术栈)
 - [本地运行](#本地运行)
@@ -34,6 +35,42 @@ SmoothBili 是一个**在浏览器里用的第三方 B 站客户端**。它不�
 - **没有广告位，没有推荐位招商，没有数据统计，没有用户画像**
 
 因为 B 站的接口有跨域（CORS）和 Referer 双重限制，浏览器无法直接请求，所以项目里内置了一层**服务端代理**（Next.js 的 Route Handlers）。你的浏览器只跟自己的服务器说话，服务器再去找 B 站。
+
+---
+
+## iOS 原生客户端（更推荐）
+
+仓库里还有一个 **SwiftUI 原生 iPhone / iPad 客户端**，在 [`ios/`](./ios/) 目录。它和 Web 版是两个独立工程，共用同一套接口知识与 WBI 签名算法。
+
+**为什么它比 Web 版省心得多** —— 前面几节讲的所有 Web 端麻烦，在原生 App 上都不存在：
+
+| Web 版的麻烦 | 原生 App |
+|---|---|
+| CORS + Referer 限制，必须服务端代理 | 无浏览器限制，`URLSession` 直连 B 站 |
+| 所有用户共用一个服务器出口 IP，被封就全体挂 | **每个用户用自己的手机网络**，天然分散 |
+| Vercel 4.5 MB 响应体上限，视频流没法转发 | `AVPlayer` 直接播 CDN，无中转 |
+| Cloudflare 出口段被 B 站拉黑 | 不需要 Cloudflare / Vercel / VPS |
+| 100 GB/月带宽、函数超时 | 无服务器成本 |
+
+这正是 PiliPlus 不撞风控的原因：**请求从用户自己的设备发出去**。
+
+**已实现**：首页推荐/热门、热搜、搜索（排序 + 时长筛选 + 联想）、全站/分区排行榜、视频详情（分P、简介、UP 主入口、相关推荐）、AVPlayer 播放（倍速、清晰度、全屏、进度条、后台播放）、CATextLayer 弹幕（透明度/字号/显示区域）、评论与楼中楼、点赞/投币/收藏/三连、扫码登录与 Cookie 导入、Keychain 凭据、观看历史、收藏夹、UP 主主页、设置、赞助页。
+
+**怎么拿到 IPA**：GitHub Actions 会自动用 macOS runner 编译并产出**未签名 IPA**，不需要 Mac，也不需要付费开发者账号。
+
+```
+仓库 → Actions → 「iOS · 构建 IPA」→ Run workflow
+```
+
+或者打 tag 自动发 Release：
+
+```bash
+git tag ios-v1.0.0 && git push origin ios-v1.0.0
+```
+
+下载后用 **AltStore / SideStore / Sideloadly** 填入自己的 Apple ID 签名安装（免费签名 7 天有效，AltStore 可自动续签）。Release 里还会附带 `smoothbili-source.json`，可直接作为 AltStore / SideStore 源订阅更新。
+
+完整说明（构建流程、目录结构、本地编译、可选签名证书、常见问题）见 **[`ios/README.md`](./ios/README.md)**。
 
 ---
 

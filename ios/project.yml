@@ -1,0 +1,94 @@
+name: SmoothBili
+
+options:
+  bundleIdPrefix: com.smoothbili
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  groupSortPosition: none
+  generateEmptyDirectories: false
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_BITCODE: "NO"
+    CLANG_ENABLE_MODULES: "YES"
+    SWIFT_EMIT_LOC_STRINGS: "YES"
+    ALWAYS_SEARCH_USER_PATHS: "NO"
+    CLANG_ANALYZER_NONNULL: "YES"
+  configs:
+    Debug:
+      SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+      DEBUG_INFORMATION_FORMAT: dwarf
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+      ONLY_ACTIVE_ARCH: "YES"
+    Release:
+      SWIFT_OPTIMIZATION_LEVEL: "-O"
+      DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+      SWIFT_COMPILATION_MODE: wholemodule
+      ONLY_ACTIVE_ARCH: "NO"
+      ENABLE_NS_ASSERTIONS: "NO"
+
+targets:
+  SmoothBili:
+    type: application
+    platform: iOS
+    sources:
+      - path: SmoothBili
+        excludes:
+          - "**/.DS_Store"
+          - "**/*.md"
+          - "Info.plist"
+    info:
+      path: SmoothBili/Info.plist
+      properties:
+        CFBundleDevelopmentRegion: "zh_CN"
+        CFBundleDisplayName: "哔哩滑滑"
+        CFBundleName: "SmoothBili"
+        CFBundleIdentifier: "$(PRODUCT_BUNDLE_IDENTIFIER)"
+        CFBundleExecutable: "$(EXECUTABLE_NAME)"
+        CFBundleInfoDictionaryVersion: "6.0"
+        CFBundlePackageType: "APPL"
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIBackgroundModes:
+          - audio
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        ITSAppUsesNonExemptEncryption: false
+        UIViewControllerBasedStatusBarAppearance: true
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: false
+    settings:
+      base:
+        PRODUCT_NAME: "SmoothBili"
+        PRODUCT_BUNDLE_IDENTIFIER: "com.smoothbili.ios"
+        ASSETCATALOG_COMPILER_APPICON_NAME: "AppIcon"
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: "AccentColor"
+        GENERATE_INFOPLIST_FILE: "NO"
+        INFOPLIST_FILE: "SmoothBili/Info.plist"
+        SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+        # 签名一律由命令行 / 本地 Xcode 决定，工程里不写死，
+        # 这样同一个工程既能产出未签名 IPA，也能用开发者证书导出签名包。
+schemes:
+  SmoothBili:
+    build:
+      targets:
+        SmoothBili: all
+    run:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release
+      revealArchiveInOrganizer: false
