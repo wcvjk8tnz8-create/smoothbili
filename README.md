@@ -65,7 +65,7 @@ SmoothBili 是一个**在浏览器里用的第三方 B 站客户端**。它不�
 或者打 tag 自动发 Release：
 
 ```bash
-git tag ios-v1.0.0 && git push origin ios-v1.0.0
+git tag ios-v0.0.1 && git push origin ios-v0.0.1
 ```
 
 下载后用 **AltStore / SideStore / Sideloadly** 填入自己的 Apple ID 签名安装（免费签名 7 天有效，AltStore 可自动续签）。Release 里还会附带 `smoothbili-source.json`，可直接作为 AltStore / SideStore 源订阅更新。
